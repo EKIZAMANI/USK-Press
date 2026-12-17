@@ -1,0 +1,49 @@
+{
+  "builds": [
+    {
+      "src": "api/index.py",
+      "use": "@vercel/python",
+      "config": {
+        "includeFiles": "{server.py,catalog_pdf.py,cloud_store.py,index.html,katalog.js,tambahan.js}",
+        "excludeFiles": "{sampul/**,*.csv,.admin-hash}"
+      }
+    },
+    {
+      "src": "sampul/**",
+      "use": "@vercel/static"
+    },
+    {
+      "src": "*.woff2",
+      "use": "@vercel/static"
+    },
+    {
+      "src": "koleksi.png",
+      "use": "@vercel/static"
+    },
+    {
+      "src": "style.css",
+      "use": "@vercel/static"
+    },
+    {
+      "src": "admin.js",
+      "use": "@vercel/static"
+    },
+    {
+      "src": "app.js",
+      "use": "@vercel/static"
+    },
+    {
+      "src": "katalog.js",
+      "use": "@vercel/static"
+    }
+  ],
+  "routes": [
+    {
+      "handle": "filesystem"
+    },
+    {
+      "src": "/(.*)",
+      "dest": "/api/index.py"
+    }
+  ]
+}

@@ -28,19 +28,30 @@ credential_file = ROOT / ".admin-hash"
 CREDENTIAL = os.environ.get("USK_ADMIN_HASH") or (
     credential_file.read_text(encoding="ascii").strip() if credential_file.is_file() else ""
 )
+CLOUD = os.environ.get("VERCEL") == "1"
+if CLOUD:
+    from itsdangerous import URLSafeTimedSerializer, BadSignature
+    import cloud_store
 COOKIE = "usk_admin"
 LIFETIME = 1800
 state_lock = threading.Lock()
 sessions = {}
 failures = []
 app = Flask(__name__, static_folder=None)
-MAX_COVER = 5 * 1024 * 1024
+MAX_COVER = (3 if CLOUD else 5) * 1024 * 1024
 app.config["MAX_CONTENT_LENGTH"] = 7 * 1024 * 1024
 
 
 @app.errorhandler(413)
 def too_large(error):
     return jsonify(error="Berkas terlalu besar. Maksimal 5 MB untuk sampul."), 413
+
+
+def changes_snapshot():
+    seed = read_records("tambahan.js")
+    if CLOUD and os.environ.get("BLOB_READ_WRITE_TOKEN"):
+        return cloud_store.load(seed)
+    return seed, None
 
 
 def read_records(name):
@@ -68,12 +79,12 @@ def release_api(error):
 
 @app.before_request
 def check_host():
-    if request.host != f"{HOST}:{PORT}":
+    if not CLOUD and request.host != f"{HOST}:{PORT}":
         abort(403)
     if request.method == "POST":
-        if request.path not in ("/api/books", "/api/pdf") and (request.content_length or 0) > 65536:
+        if request.path not in ("/api/books", "/api/books/update", "/api/pdf") and (request.content_length or 0) > 65536:
             abort(413)
-        if request.headers.get("Origin") != ORIGIN or not request.is_json:
+        if request.headers.get("Origin") != ("https://" + request.host if CLOUD else ORIGIN) or not request.is_json:
             abort(403)
 
 
@@ -91,10 +102,21 @@ def protect(response):
 def public(name="index.html"):
     if name not in PUBLIC and not re.fullmatch(r"sampul/[\w-]+\.(jpg|jpeg|png|webp)", name):
         abort(404)
+    if CLOUD and name == "tambahan.js":
+        rows, _ = changes_snapshot()
+        return app.response_class("const additions = " + json.dumps(rows) + ";", mimetype="application/javascript")
     return send_from_directory(ROOT, name)
 
 
 def authenticated():
+    if CLOUD:
+        key = os.environ.get("USK_SESSION_SECRET")
+        if not key:
+            return False
+        try:
+            return URLSafeTimedSerializer(key, salt="usk-admin").loads(request.cookies.get(COOKIE, ""), max_age=LIFETIME) == "admin"
+        except BadSignature:
+            return False
     now = time.monotonic()
     for key in list(sessions):
         if sessions[key] <= now:
@@ -119,15 +141,26 @@ def login():
         isinstance(data.get(k), str) and check_password_hash(CREDENTIAL, data[k])
         for k in ("username", "password")
     )
+    if CLOUD:
+        password = os.environ.get("USK_ADMIN_PASSWORD")
+        username = os.environ.get("USK_ADMIN_USERNAME")
+        if not all((password, username, os.environ.get("USK_SESSION_SECRET"), os.environ.get("BLOB_READ_WRITE_TOKEN"))):
+            return jsonify(error="Konfigurasi pengelola atau Blob belum lengkap."), 503
+        valid = isinstance(data, dict) and all(isinstance(data.get(k), str) and
+            secrets.compare_digest(data[k].encode(), expected.encode()) for k, expected in
+            (("username", username), ("password", password)))
     if not valid:
         failures.append(now)
         return jsonify(error="Nama pengguna atau kata sandi salah."), 401
     failures.clear()
     sessions.pop(request.cookies.get(COOKIE), None)
     token = secrets.token_urlsafe(32)
-    sessions[token] = now + LIFETIME
+    if CLOUD:
+        token = URLSafeTimedSerializer(os.environ["USK_SESSION_SECRET"], salt="usk-admin").dumps("admin")
+    else:
+        sessions[token] = now + LIFETIME
     response = jsonify(active=True)
-    response.set_cookie(COOKIE, token, httponly=True, samesite="Strict", path="/api")
+    response.set_cookie(COOKIE, token, secure=CLOUD, httponly=True, samesite="Strict", path="/api")
     return response
 
 
@@ -218,7 +251,7 @@ def export_pdf():
     ids = body.get("ids")
     note = body.get("note", "")
     with state_lock:
-        rows = current_records(read_records("tambahan.js"))
+        rows = current_records(changes_snapshot()[0])
     if (not isinstance(ids, list) or not ids or len(ids) > len(rows)
             or not all(isinstance(key, str) and key in rows for key in ids)
             or len(set(ids)) != len(ids) or not isinstance(note, str) or len(note) > 12000):
@@ -244,7 +277,7 @@ def change_book(action):
     data = request.get_json()
     if action not in ("create", "update", "delete") or not isinstance(data, dict):
         abort(400)
-    changes = read_records("tambahan.js")
+    changes, revision = changes_snapshot()
     rows = current_records(changes)
     key = "local-" + secrets.token_hex(12) if action == "create" else data.pop("id", None)
     if not isinstance(key, str) or (action != "create" and key not in rows):
@@ -289,6 +322,16 @@ def change_book(action):
             cover_path = ROOT / row["image"]
     changes = [item for item in changes if item["id"] != key]
     changes.insert(0, row)
+    if CLOUD:
+        if revision is None:
+            return jsonify(error="Hubungkan Vercel Blob terlebih dahulu."), 503
+        try:
+            if cover_path:
+                row["image"] = cloud_store.upload_cover(row["image"], content)
+            cloud_store.save(changes, revision)
+        except cloud_store.BlobError:
+            return jsonify(error="Belum tersimpan. Muat ulang lalu coba lagi atau periksa kuota Blob."), 409
+        return jsonify(id=key), (201 if action == "create" else 200)
     payload = "const additions = " + json.dumps(changes, ensure_ascii=True, indent=2) + ";\n"
     temp = ROOT / "tambahan.js.tmp"
     try:

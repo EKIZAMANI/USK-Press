@@ -4,10 +4,12 @@ const adminDialog = $("#admin-dialog");
 const signIn = $("#sign-in");
 const bookForm = $("#new-book");
 const message = $("#admin-message");
-const hosted = location.protocol === "http:" && location.hostname === "127.0.0.1";
+const cloud = location.protocol === "https:";
+const hosted = cloud || location.protocol === "http:" && location.hostname === "127.0.0.1";
 let editing = null;
 let removeCover = false;
 const categories = [...new Set([...mainBooks,...additions].filter(row=>row.kind==="Buku").map(book => book.category))].sort((a,b) => a.localeCompare(b,"id"));
+if (cloud) $("#cover-help").textContent = "JPG, PNG, atau WebP hingga 3 MB.";
 for (const category of categories) {
   bookForm.elements.category.add(new Option(category,category));
 }
@@ -150,9 +152,9 @@ coverInput.onchange = () => {
   const file = coverInput.files[0];
   message.textContent = "";
   if (!file) return resetCover();
-  if (file.size > 5 * 1024 * 1024 || !["image/jpeg","image/png","image/webp"].includes(file.type)) {
+  if (file.size > (cloud ? 3 : 5) * 1024 * 1024 || !["image/jpeg","image/png","image/webp"].includes(file.type)) {
     resetCover();
-    message.textContent = "Pilih JPG, PNG, atau WebP hingga 5 MB.";
+    message.textContent = $("#cover-help").textContent;
     return;
   }
   if (preview.src) URL.revokeObjectURL(preview.src);

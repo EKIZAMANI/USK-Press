@@ -11,7 +11,11 @@ from reportlab.pdfgen.canvas import Canvas
 
 fonts = Path(os.environ.get("WINDIR", "C:/Windows")) / "Fonts"
 for name, file in (("Regular", "arial.ttf"), ("Bold", "arialbd.ttf")):
-    pdfmetrics.registerFont(TTFont(name, str(fonts / file)))
+    path = fonts / file
+    if path.is_file():
+        pdfmetrics.registerFont(TTFont(name, str(path)))
+    else:
+        pdfmetrics.registerFont(TTFont(name, "Vera.ttf" if name == "Regular" else "VeraBd.ttf"))
 
 
 def wrap(text, font, size, width):
