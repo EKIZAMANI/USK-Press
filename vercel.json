@@ -17,6 +17,10 @@
       "use": "@vercel/static"
     },
     {
+      "src": "usk-press-logo.png",
+      "use": "@vercel/static"
+    },
+    {
       "src": "koleksi.png",
       "use": "@vercel/static"
     },

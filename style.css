@@ -25,6 +25,7 @@ button{justify-content:center}
 .mobile,[hidden]{display:none!important}
 header{border-bottom:1px solid #e8eee9;background:white}
 .top{display:flex;height:78px;gap:clamp(32px,5vw,82px)}
+.brand img{display:block;width:auto;height:52px}
 .brand{font-size:29px;letter-spacing:-1px;font-weight:bold;gap:10px;white-space:nowrap}
 .top nav{height:100%;display:flex;gap:34px}
 .top button{font-weight:600;font-size:15px}
@@ -190,7 +191,7 @@ article h3{font-size:18px;margin-bottom:8px}
   .wrap{width:92%}
   .top{height:auto;display:grid;grid-template-columns:1fr auto;gap:2px;padding-top:11px}
   .top nav{grid-column:1/-1;grid-row:2;height:45px;gap:26px}
-  .brand svg{width:36px}
+  .brand img{height:44px}
   .saved{padding:8px 12px}
   .hero{margin:16px auto 22px;padding:0 20px;border-radius:16px;min-height:194px}
   h1{font-size:clamp(30px,5.3vw,37px);max-width:72%}

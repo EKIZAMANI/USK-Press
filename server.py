@@ -22,7 +22,7 @@ HOST = "127.0.0.1"
 PORT = 8765
 ORIGIN = f"http://{HOST}:{PORT}"
 PUBLIC = {"index.html", "app.js", "admin.js", "style.css", "dm-sans.woff2",
-          "koleksi.png", "katalog.js", "tambahan.js"}
+          "usk-press-logo.png", "koleksi.png", "katalog.js", "tambahan.js"}
 # A fresh clone enables admin login once its operator supplies a hash.
 credential_file = ROOT / ".admin-hash"
 CREDENTIAL = os.environ.get("USK_ADMIN_HASH") or (
