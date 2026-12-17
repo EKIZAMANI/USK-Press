@@ -62,8 +62,9 @@ def report(rows, note):
         pdf.drawString(x, y, text)
 
     def header():
-        label(left, height-43, "USK Press", "Bold", 19, green)
-        label(left+114, height-42, "Katalog", "Regular", 16, green)
+        pdf.drawImage(str(Path(__file__).with_name("usk-press-logo.png")), left, height-52,
+                      width=79, height=37, preserveAspectRatio=True, mask="auto")
+        label(left+94, height-40, "Katalog", "Bold", 16, green)
         label(width-180, height-41, f"{len(rows):,} entri".replace(",", "."), "Bold", 11, green)
         label(width-91, height-41, date.today().strftime("%d/%m/%Y"))
         y = height-63

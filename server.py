@@ -238,6 +238,9 @@ def current_records(changes):
         if row.get("deleted"):
             rows.pop(row["id"], None)
         else:
+            original = originals.get(row["id"])
+            if row.get("category") == "Lainnya" and original:
+                row = {**row, "category": original["category"]}
             rows[row["id"]] = row
     return rows
 

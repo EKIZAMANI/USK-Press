@@ -12,7 +12,11 @@ const normalize = value => value.toLocaleLowerCase("id").normalize("NFKD").repla
 const records = new Map(catalog.map(row => [row.id,row]));
 for (const row of additions) {
   if (row.deleted) records.delete(row.id);
-  else records.set(row.id,row);
+  else {
+    const original = records.get(row.id);
+    if (row.category === "Lainnya" && original?.category) row.category = original.category;
+    records.set(row.id,row);
+  }
 }
 catalog.length = 0;
 for (const row of records.values()) {

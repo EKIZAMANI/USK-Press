@@ -4,7 +4,7 @@
       "src": "api/index.py",
       "use": "@vercel/python",
       "config": {
-        "includeFiles": "{server.py,catalog_pdf.py,cloud_store.py,index.html,katalog.js,tambahan.js}",
+        "includeFiles": "{server.py,catalog_pdf.py,cloud_store.py,usk-press-logo.png,index.html,katalog.js,tambahan.js}",
         "excludeFiles": "{sampul/**,*.csv,.admin-hash}"
       }
     },
