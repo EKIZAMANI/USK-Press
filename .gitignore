@@ -1,0 +1,6 @@
+__pycache__/
+*.py[cod]
+.admin-hash
+.env
+.env.*
+*.tmp

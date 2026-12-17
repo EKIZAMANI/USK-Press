@@ -1,0 +1,194 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" href="data:,">
+  <title>Katalog Buku • USK Press</title>
+  <link rel="stylesheet" href="style.css">
+  <script defer src="katalog.js"></script>
+  <script defer src="tambahan.js"></script>
+  <script defer src="app.js"></script>
+  <script defer src="admin.js"></script>
+</head>
+<body>
+  <svg aria-hidden="true" class="symbols" xmlns="http://www.w3.org/2000/svg">
+    <symbol id="search" viewBox="0 0 24 24"><circle cx="10.6" cy="10.6" r="7.5"/><path d="m16.2 16.2 5 5"/></symbol>
+    <symbol id="mark" viewBox="0 0 24 24"><path d="M6 3h12a1 1 0 0 1 1 1v17l-7-4.5L5 21V4a1 1 0 0 1 1-1Z"/></symbol>
+    <symbol id="filters" viewBox="0 0 24 24"><path d="M3 6h3m4 0h11M3 12h11m4 0h3M3 18h5m4 0h9"/><circle cx="8" cy="6" r="2"/><circle cx="16" cy="12" r="2"/><circle cx="10" cy="18" r="2"/></symbol>
+    <symbol id="down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+    <symbol id="tiles" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></symbol>
+    <symbol id="lines" viewBox="0 0 24 24"><path d="M3 5h2m4 0h12M3 12h2m4 0h12M3 19h2m4 0h12"/></symbol>
+    <symbol id="close" viewBox="0 0 24 24"><path d="M6 6l12 12M6 18 18 6"/></symbol>
+    <symbol id="external" viewBox="0 0 24 24"><path d="M9 5H4v15h15v-5m-9-1L21 3m-8 0h8v8"/></symbol>
+    <symbol id="back" viewBox="0 0 24 24"><path d="m15 6-6 6 6 6"/></symbol>
+  </svg>
+  <header>
+    <div class="wrap top">
+      <a href="./index.html" class="brand" aria-label="USK Press, beranda">
+        <svg viewBox="0 0 52 44" width="44" height="39" aria-hidden="true">
+          <path d="M2 10v27q13-2 23 5V16Q14 8 2 10" fill="#267352"/>
+          <path d="M50 10v27q-13-2-23 5V16q11-8 23-6" fill="#14503b"/>
+          <path d="M8 4v27q10 0 17 8V13Q18 5 8 4" fill="#74a980" stroke="white" stroke-width="2"/>
+          <path d="M44 4v27q-10 0-17 8V13Q34 5 44 4" fill="#3e895f" stroke="white" stroke-width="2"/>
+          <path d="M26 11Q21 5 26 0q5 5 0 11" fill="#d4a446"/>
+        </svg>
+        USK Press
+      </a>
+      <nav aria-label="Koleksi">
+        <button data-scope="books" aria-pressed="true">Katalog Buku</button>
+        <button data-scope="all" aria-pressed="false">Katalog Lengkap</button>
+        <button id="statistics-tab" aria-pressed="false"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3v18h18M8 16v-5m5 5V5m5 11V8"/></svg>Statistik</button>
+      </nav>
+      <div class="account">
+        <button id="add" class="primary" aria-label="Kelola buku"><span aria-hidden="true">＋</span> Tambah buku</button>
+        <button id="logout" hidden>Keluar</button>
+      </div>
+      <button class="saved" data-scope="saved" aria-pressed="false"><svg class="icon"><use href="#mark"/></svg>Tersimpan <span id="saved-count">0</span></button>
+    </div>
+  </header>
+  <main class="wrap">
+    <section id="statistics" hidden>
+      <div class="stat-head">
+        <h1>Statistik Katalog</h1>
+        <p>Koleksi utama berisi <strong id="collection-total"></strong>. Pilih batang atau jenis entri untuk melihat daftarnya.</p>
+      </div>
+      <div class="stat-grid">
+        <section class="stat-box">
+          <h2>Seluruh entri katalog</h2>
+          <p>Jumlah produk menurut jenis entri</p>
+          <div class="breakdown">
+            <div id="donut"><div><strong id="total-items"></strong>total entri</div></div>
+            <div id="legend"></div>
+          </div>
+          <p id="variant-note"></p>
+        </section>
+        <section class="stat-box years">
+          <h2>Buku menurut tahun terbit</h2>
+          <p>Jumlah buku dalam koleksi utama per tahun</p>
+          <div id="year-chart"></div>
+          <div id="undated"></div>
+        </section>
+        <section class="stat-box categories-box">
+          <div class="category-title"><h2>Buku menurut kategori</h2><span id="category-count"></span></div>
+          <p>Setiap buku dihitung satu kali sesuai kategori utamanya.</p>
+          <div id="category-chart"></div>
+        </section>
+      </div>
+    </section>
+    <section class="hero">
+      <div class="hero-text">
+        <h1>Jelajahi Koleksi Buku</h1>
+        <p>Temukan buku terbitan Universitas Syiah Kuala Press.</p>
+        <form role="search">
+          <svg class="icon"><use href="#search"/></svg>
+          <input id="query" type="search" placeholder="Cari judul, penulis, atau ISBN..." aria-label="Cari judul, penulis, atau ISBN" autocomplete="off">
+          <button class="primary">Cari</button>
+        </form>
+      </div>
+    </section>
+    <div class="layout" id="catalog">
+      <aside id="desktop">
+        <section id="panel" aria-label="Filter katalog">
+          <div class="panel-heading">
+            <h2><svg class="icon"><use href="#filters"/></svg>Filter</h2>
+            <button class="link reset">Atur ulang</button>
+            <button class="mobile icon-btn" id="dismiss" aria-label="Tutup filter"><svg class="icon"><use href="#close"/></svg></button>
+          </div>
+          <div id="facets"></div>
+          <button id="apply" class="mobile primary">Lihat hasil</button>
+        </section>
+      </aside>
+      <section class="results" aria-label="Hasil katalog">
+        <div class="tools">
+          <div class="heading"><h2 id="heading" tabindex="-1">Koleksi Buku</h2><span id="count" role="status"></span></div>
+          <button id="export-pdf"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5" stroke="currentColor" fill="none" stroke-width="2"/></svg>Ekspor PDF</button>
+          <button class="mobile" id="filter-button"><svg class="icon"><use href="#filters"/></svg>Filter</button>
+          <label class="sort"><span>Urutkan</span>
+            <select id="order" aria-label="Urutkan berdasarkan">
+              <option value="featured">Rekomendasi</option>
+              <option value="new">Terbaru</option>
+              <option value="old">Terlama</option>
+              <option value="az">Judul A–Z</option>
+              <option value="za">Judul Z–A</option>
+              <option value="low">Harga terendah</option>
+              <option value="high">Harga tertinggi</option>
+            </select>
+            <svg class="icon"><use href="#down"/></svg>
+          </label>
+          <div class="views">
+            <button data-view="grid" aria-pressed="true" aria-label="Tampilan kisi"><svg class="icon"><use href="#tiles"/></svg></button>
+            <button data-view="list" aria-pressed="false" aria-label="Tampilan daftar"><svg class="icon"><use href="#lines"/></svg></button>
+          </div>
+        </div>
+        <div id="active"></div>
+        <div id="cards"></div>
+        <div id="empty" hidden>
+          <h3></h3><p></p><button class="primary"></button>
+        </div>
+        <nav id="pages" aria-label="Halaman hasil"></nav>
+      </section>
+    </div>
+  </main>
+  <footer class="wrap">Sumber katalog <a href="https://uskpress.usk.ac.id/commersyiana/" target="_blank" rel="noopener">Commersyiana <svg class="icon"><use href="#external"/></svg></a> · <a href="https://press.usk.ac.id/katalog" target="_blank" rel="noopener">Katalog akademik <svg class="icon"><use href="#external"/></svg></a> · Daftar buku USK Press (Excel)</footer>
+  <dialog id="local-help" aria-labelledby="help-title">
+    <form method="dialog"><button class="icon-btn" aria-label="Tutup">✕</button></form>
+    <h2 id="help-title">Buka katalog lokal</h2>
+    <p>Jalankan <strong>Buka Katalog.cmd</strong> di folder USK-Press. Pilih <strong>Ekspor PDF</strong> untuk mengunduh hasil filter atau <strong>Kelola buku</strong> untuk masuk sebagai pengelola.</p>
+    <a class="primary" href="http://127.0.0.1:8765/">Buka katalog lokal</a>
+  </dialog>
+  <dialog id="admin-dialog" aria-labelledby="admin-title">
+    <div class="admin-bar">
+      <h2 id="admin-title">Masuk sebagai pengelola</h2>
+      <button id="dismiss-admin" class="icon-btn" aria-label="Tutup">✕</button>
+    </div>
+    <p id="admin-message" role="alert"></p>
+    <form id="sign-in">
+      <label>Nama pengguna<input name="username" autocomplete="username" required></label>
+      <label>Kata sandi<input name="password" type="password" autocomplete="current-password" required></label>
+      <p>Masuk untuk menambah buku atau mengelola data melalui halaman detail.</p>
+      <button class="primary">Masuk</button>
+    </form>
+    <form id="new-book" hidden>
+      <button class="wide" type="button" id="choose-item">Pilih data di katalog untuk diedit atau dihapus</button>
+      <label class="wide">Judul buku *<input name="title" maxlength="500" required></label>
+      <label class="wide">Tautan USK Press (opsional)
+        <input type="url" name="url" maxlength="2048" placeholder="https://uskpress.usk.ac.id/product/..." aria-describedby="url-help" spellcheck="false">
+        <small id="url-help">Tempel tautan buku dari uskpress.usk.ac.id atau press.usk.ac.id.</small>
+      </label>
+      <div class="wide cover-picker">
+        <img id="cover-preview" alt="Pratinjau sampul buku" hidden>
+        <div>
+          <label>Sampul buku (opsional)
+            <input id="book-cover" type="file" accept="image/jpeg,image/png,image/webp" aria-describedby="cover-help">
+          </label>
+          <small id="cover-help">JPG, PNG, atau WebP hingga 5 MB.</small>
+          <button type="button" id="clear-cover" hidden>Hapus sampul</button>
+        </div>
+      </div>
+      <label>Penulis<input name="author" maxlength="1000"></label>
+      <label>Kategori *<select name="category" required><option value="">Pilih kategori</option></select></label>
+      <label>Penerbit<input name="publisher" maxlength="200" value="USK Press"></label>
+      <label>Tahun terbit<input name="year" type="number" min="1000" max="9999"></label>
+      <label>ISBN<input name="isbn" maxlength="24"></label>
+      <label>E-ISBN<input name="eisbn" maxlength="24"></label>
+      <label>Jumlah halaman<input name="pages" type="number" min="1" max="99999"></label>
+      <label>Harga (Rp)<input name="min" type="number" min="0" max="9999999999"></label>
+      <label>Editor<input name="editor" maxlength="500"></label>
+      <label>Edisi<input name="edition" maxlength="80"></label>
+      <label class="wide">Sinopsis<textarea name="summary" maxlength="12000" rows="4"></textarea></label>
+      <button class="primary wide">Simpan buku</button>
+    </form>
+  </dialog>
+  <dialog id="drawer" aria-label="Filter katalog"></dialog>
+  <dialog id="detail" aria-labelledby="item-title">
+    <form method="dialog"><button class="icon-btn" aria-label="Tutup detail" autofocus><svg class="icon"><use href="#close"/></svg></button></form>
+    <div id="manage" hidden><button id="edit-item">Edit data</button><button id="delete-item">Hapus data</button></div>
+    <article></article>
+  </dialog>
+  <div id="notice" role="status"></div>
+</body>
+</html>
+<!-- Hero artwork generated using built-in ImageGen.
+A wide panoramic 2.5:1 banner illustration. A lush Southeast Asian mountain landscape in layered misty jade, mint and sage, with distant pale cream sky, soft golden sun, tiny birds. Foreground center-right, a large open ivory book with a warm gold bookmark resting on a stack of three forest-green and ochre hardbacks, framed by detailed tropical ferns and leafy branches. Fine hand-drawn vintage editorial gouache, subtle paper grain, crisp silhouettes, luminous morning light. Keep entire book stack within the middle 72% of the image height. Fade left third gently into empty pale mint. No text or lettering.
+-->
